@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Lovneel - Quiz</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0faff;
+      text-align: center;
+      padding: 20px;
+    }
+    h1 { color: #008080; }
+    .question { margin: 18px 0; text-align: left; padding: 12px; background:#fff; border-radius:8px; max-width:700px; margin-left:auto; margin-right:auto; box-shadow:0 2px 6px rgba(0,0,0,0.06); }
+    .option { margin: 6px 0; display:flex; align-items:center; }
+    .option input[type="radio"] { transform: scale(1.05); }
+    .option label { margin-left: 10px; cursor: pointer; padding:8px 10px; border-radius:6px; display:inline-block; }
+    label.correct { background:#e6ffe6; border-left:4px solid #22aa22; color:#084d07; }
+    label.incorrect { background:#ffe6e6; border-left:4px solid #e63946; color:#7a0b0b; }
+    .feedback { margin-top:8px; font-weight:600; }
+    .controls { margin-top:18px; }
+    .button {
+      background-color: #00bcd4;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      margin: 6px;
+    }
+    .button:hover { background-color: #0097a7; }
+    #result { font-size:18px; font-weight:bold; margin-top:18px; }
+    @media (max-width:520px) {
+      .question { padding:10px; }
+      .option label { padding:6px 8px; }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>📝 Disaster Safety Quiz</h1>
+  <p>Answer these multiple-choice questions!</p>
+
+  <form id="quizForm"></form>
+
+  <div class="controls">
+    <button id="submitBtn" type="button" class="button" onclick="checkQuiz()">✅ Submit</button>
+    <button id="nextBtn" type="button" class="button" onclick="loadQuiz()">🔄 Next Set / Try Again</button>
+    <button class="button" onclick="location.href='index.html'">🏠 Home</button>
+  </div>
+
+  <p id="result"></p>
+
+  <script>
+    // --------- Question pool ----------
+    const questions = [
+      { q:  "What should you do during an earthquake?", options:["Run outside quickly","Drop, cover, and hold on","Stand near a window"], answer:1 },
+      { q: "What number should you call for emergency help in India?", options:["1000","911","112"], answer:2 },
+      { q: "Who do you call if someone is hurt?", options:["Emergency number","Ghostbusters","Neighbours only"], answer:0 },
+      { q: "What should you carry in a school bag for safety?", options:["Snacks only","Emergency contact info","Nothing"], answer:1 },
+      { q: "During COVID-19 what should you do?", options:["Wash hands & wear mask","Shake hands","Forget about safety"], answer:0 },
+      { q: "What is safest during a storm?", options:["Go outside","Stay inside a strong building","Fly a kite"], answer:1 },
+      { q: "What should you do if you get lost?", options:["Shout loudly","Call parents/emergency","Hide silently"], answer:1 },
+      { q: "How often should you check smoke detectors?", options:["Every month","Every year","Never"], answer:0 },
+      { q: "First thing to do during a fire alarm?", options:["Run","Evacuate calmly","Ignore it"], answer:1 },
+      { q: "What should you do if your clothes catch fire?", options:["Stop, drop, and roll","Hide under bed","Run upstairs"], answer:0 },
+      { q: "Which of these is important for a disaster kit?", options:["Toys only","Water and first aid","Nothing"], answer:1 },
+      { q: "Where should you go during a fire?", options:["Stay inside","Exit safely","Use elevator"], answer:1 },
+      { q: "What should you avoid during floods?", options:["Walking in moving water","Listening to radio alerts","Moving to higher ground"], answer:0 },
+      { q: "Best way to stay safe in lightning?", options:["Stand under a tree","Stay indoors","Swim in water"], answer:1 },
+      { q: "How do you treat a small cut?", options:["Wash with water & bandage","Ignore it","Pour salt"], answer:0 },
+      { q: "What should you do if a chemical spills?", options:["Touch it","Call an adult","Smell it"], answer:1 },
+      { q: "How much water should you carry in a disaster kit?", options:["1 liter","2-3 liters","None"], answer:1 },
+      { q: "What is the emergency number in USA?", options:["911","112","100"], answer:0 },
+      { q: "How do you stay safe in a tsunami?", options:["Go to higher ground","Swim","Stay at beach"], answer:0 },
+      { q: "Best way to cross the road safely?", options:["Run fast","Use pedestrian crossing","Close eyes"], answer:1 },
+      { q: "How to stop bleeding?", options:["Apply pressure","Shake hands","Cover with cloth"], answer:0 },
+      { q: "Which fire extinguisher is for electrical fire?", options:["Water","CO2","Sand"], answer:1 },
+      { q: "How to signal for help?", options:["Whistle or wave hands","Stay quiet","Jump randomly"], answer:0 },
+      { q: "Safe way to lift heavy objects?", options:["Bend knees","Bend waist","Use back only"], answer:0 },
+      { q: "Best way to escape smoke?", options:["Crawl low","Stand tall","Run"], answer:0 },
+      { q: "How to check if water is safe to drink?", options:["Boil it","Drink directly","Filter only"], answer:0 },
+      { q: "What is PPE?", options:["Personal protective equipment","Public protective environment","Private people exercise"], answer:0 },
+      { q: "Best way to prevent fire at home?", options:["Keep flammable away","Play with matches","Leave stove on"], answer:0 },
+      { q: "How should you store medicines?", options:["Reachable to kids","Out of reach of kids","On floor"], answer:1 },
+      { q: "What should you do if bitten by a dog?", options:["Clean and seek medical help","Ignore","Feed it"], answer:0 },
+      { q: "How do you stay safe in heavy rain?", options:["Wear raincoat","Run outside barefoot","Stand under tree"], answer:0 },
+      { q: "First step in CPR?", options:["Call emergency","Push chest","Give water"], answer:0 },
+      { q: "How should you handle broken glass?", options:["Use bare hands","Use broom & gloves","Ignore"], answer:1 },
+      { q: "How do you stay safe in traffic?", options:["Cross anywhere","Use zebra crossing","Run fast"], answer:1 },
+      { q: "What is important in first aid kit?", options:["Bandages","Candy","Toys"], answer:0 },
+      { q: "Best way to prevent burns?", options:["Keep hot objects away","Touch them carefully","Ignore"], answer:0 },
+      { q: "How to prevent electrical shocks?", options:["Touch wires","Switch off power before repair","Play with plug"], answer:1 },
+      { q: "How to act during earthquake at home?", options:["Hide under doorframe","Run outside immediately","Stand near window"], answer:0 },
+      { q: "How to avoid slipping in rain?", options:["Walk carefully","Run fast","Slide on floor"], answer:0 },
+      { q: "What is emergency shelter?", options:["Safe place","Playground","Street"], answer:0 },
+      { q: "How to store food safely?", options:["Cool & sealed","Open plate","Leave outside"], answer:0 },
+      { q: "How to prevent water contamination?", options:["Boil water","Use dirty water","Leave it"], answer:0 },
+      { q: "How to act in lightning?", options:["Go under tree","Stay indoors","Swim"], answer:1 },
+      { q: "Best way to escape flood?", options:["Go to high ground","Swim","Stay in house"], answer:0 },
+      { q: "How to use fire extinguisher?", options:["Pull, Aim, Squeeze, Sweep","Push, Aim, Squeeze","Pull, Throw"], answer:0 },
+      { q: "How to prevent falls?", options:["Hold railings","Run","Jump"], answer:0 },
+      { q: "What to do in tornado?", options:["Hide in basement","Go outside","Stand near window"], answer:0 },
+      { q: "How to prevent dehydration?", options:["Drink water","Ignore","Eat candy"], answer:0 },
+      { q: "How to prevent sunburn?", options:["Use sunscreen","Wear short clothes","Ignore"], answer:0 },
+      { q: "How to handle choking?", options:["Back blows & Heimlich","Ignore","Give water"], answer:0 },
+      { q: "Best way to evacuate during fire?", options:["Calmly exit","Run wildly","Hide"], answer:0 },
+      { q: "How to stay safe during snow?", options:["Warm clothes","Swim","Sit outside"], answer:0 },
+      { q: "How to avoid food poisoning?", options:["Cook food properly","Eat raw","Ignore hygiene"], answer:0 },
+      { q: "How to signal in dark?", options:["Flashlight","Shout","Do nothing"], answer:0 },
+      { q: "How to escape smoke?", options:["Crawl low","Stand tall","Run"], answer:0 },
+      { q: "How to treat minor burns?", options:["Cool water","Oil","Ice directly"], answer:0 },
+      { q: "How to prevent electrocution?", options:["Avoid wet hands","Touch wires","Play with plug"], answer:0 },
+      { q: "How to avoid slipping?", options:["Wear shoes","Run barefoot","Slide"], answer:0 },
+      { q: "How to stay safe during flood?", options:["High ground","Play outside","Swim"], answer:0 },
+      { q: "How to avoid accidents at school?", options:["Follow rules","Run","Ignore teacher"], answer:0 },
+      { q: "How to call emergency?", options:["112","911","100"], answer:0 },
+      { q: "How to avoid poisoning?", options:["Keep chemicals away","Play with chemicals","Ignore"], answer:0 },
+      { q: "How to act in storm?", options:["Stay indoors","Go outside","Fly kite"], answer:0 },
+      { q: "How to cross railway track safely?", options:["Use crossing","Jump over","Run"], answer:0 },
+      { q: "How to prevent fire accidents?", options:["Don't play with matches","Play","Ignore"], answer:0 },
+      { q: "How to stay safe in kitchen?", options:["Avoid hot objects","Touch stove","Ignore"], answer:0 },
+      { q: "How to avoid drowning?", options:["Stay near adults","Swim alone","Jump in deep water"], answer:0 },
+      { q: "How to protect yourself in earthquake?", options:["Stand under doorframe","Run outside","Stand near window"], answer:0 },
+      { q: "How to use safety gear?", options:["Wear correctly","Ignore","Loose"], answer:0 },
+      { q: "How to prevent injuries?", options:["Be careful","Run","Jump"], answer:0 },
+      { q: "How to avoid electric shock?", options:["Switch off electricity","Play with wire","Touch plug"], answer:0 },
+      { q: "How to act in flood?", options:["Move to high ground","Stay low","Swim"], answer:0 },
+      { q: "How to prevent heatstroke?", options:["Drink water","Sit in sun","Run"], answer:0 },
+      { q: "How to avoid slipping in rain?", options:["Walk carefully","Run","Slide"], answer:0 },
+      { q: "How to prevent accidents at home?", options:["Keep floor dry","Run","Jump"], answer:0 },
+      { q: "How to stay safe in playground?", options:["Use equipment properly","Run","Jump"], answer:0 },
+      { q: "How to prevent choking?", options:["Chew food properly","Eat fast","Ignore"], answer:0 },
+      { q: "How to treat small injuries?", options:["Clean & bandage","Ignore","Apply oil"], answer:0 },
+      { q: "How to prevent cuts?", options:["Use scissors carefully","Run with scissors","Ignore"], answer:0 },
+      { q: "How to act in tornado?", options:["Hide in safe place","Go outside","Stand near window"], answer:0 },
+      { q: "How to prevent poisoning at home?", options:["Store chemicals safely","Play with chemicals","Ignore"], answer:0 },
+      { q: "How to act in landslide?", options:["Move to safe area","Stay low","Go outside"], answer:0 },
+      { q: "How to avoid burns?", options:["Keep hot things away","Touch hot things","Ignore"], answer:0 },
+      { q: "How to stay safe in forest fire?", options:["Move away quickly","Stay near fire","Ignore"], answer:0 },
+      { q: "How to prevent accidents in lab?", options:["Follow lab rules","Play","Ignore"], answer:0 },
+      { q: "How to act in chemical spill?", options:["Call adult","Touch it","Ignore"], answer:0 },
+      { q: "How to stay safe during storm?", options:["Go indoors","Go outside","Run"], answer:0 },
+      { q: "How to cross busy road?", options:["Use zebra crossing","Run","Jump"], answer:0 },
+      { q: "How to prevent water contamination?", options:["Boil water","Drink directly","Ignore"], answer:0 },
+      { q: "How to stay safe in snow?", options:["Wear warm clothes","Go outside","Play"], answer:0 },
+      { q: "How to prevent food accidents?", options:["Check expiry","Eat directly","Ignore"], answer:0 },
+      { q: "How to act in earthquake at school?", options:["Hide under desk","Run outside","Stand near window"], answer:0 },
+      { q: "How to prevent fire in kitchen?", options:["Turn off stove","Leave unattended","Play"], answer:0 },
+      { q: "How to act during gas leak?", options:["Call emergency","Smell gas","Ignore"], answer:0 },
+      { q: "How to stay safe during flood?", options:["Move to higher ground","Swim","Stay low"], answer:0 },
+      { q: "How to act if lost in public?", options:["Ask for help","Hide","Wander"], answer:0 },
+      { q: "How to prevent burns in lab?", options:["Wear gloves","Touch chemicals","Ignore"], answer:0 },
+      { q: "How to stay safe during lightning?", options:["Stay indoors","Go outside","Play"], answer:0 },
+      { q: "How to act if trapped in elevator?", options:["Call help","Panic","Push buttons"], answer:0 },
+      { q: "How to stay safe in heavy rain?", options:["Wear raincoat","Run barefoot","Ignore"], answer:0 }
+    ];
+
+    // --------- Helpers ----------
+    function shuffle(arr){
+      const a = arr.slice();
+      for(let i=a.length-1;i>0;i--){
+        const j = Math.floor(Math.random()*(i+1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    let selected = [];
+
+    function loadQuiz(){
+      // reset UI
+      document.getElementById("quizForm").innerHTML = "";
+      document.getElementById("result").innerText = "";
+      document.getElementById("submitBtn").disabled = false;
+
+      // select 10 random questions
+      const pool = shuffle(questions);
+      selected = pool.slice(0, 10);
+
+      // render
+      selected.forEach((item, i) => {
+        const div = document.createElement("div");
+        div.className = "question";
+        div.id = `q-block-${i}`;
+
+        let optionsHTML = "";
+        item.options.forEach((opt, idx) => {
+          const inputId = `q${i}_opt${idx}`;
+          const labelId = `label_q${i}_opt${idx}`;
+          optionsHTML += `
+            <div class="option">
+              <input type="radio" id="${inputId}" name="q${i}" value="${idx}">
+              <label for="${inputId}" id="${labelId}">${opt}</label>
+            </div>`;
+        });
+
+        div.innerHTML = `<p><strong>${i+1}.</strong> ${item.q}</p>
+                         ${optionsHTML}
+                         <div class="feedback" id="feedback-q${i}"></div>`;
+        document.getElementById("quizForm").appendChild(div);
+      });
+      // Scroll top
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function checkQuiz(){
+      let score = 0;
+
+      selected.forEach((item, i) => {
+        const radios = document.querySelectorAll(`input[name="q${i}"]`);
+        const checked = document.querySelector(`input[name="q${i}"]:checked`);
+        // disable inputs
+        radios.forEach(r => r.disabled = true);
+
+        // find labels and mark
+        item.options.forEach((opt, idx) => {
+          const label = document.getElementById(`label_q${i}_opt${idx}`);
+          label.classList.remove('correct','incorrect');
+        });
+
+        if (checked){
+          const chosen = parseInt(checked.value, 10);
+          if (chosen === item.answer){
+            // correct
+            score++;
+            const correctLabel = document.getElementById(`label_q${i}_opt${chosen}`);
+            correctLabel.classList.add('correct');
+            document.getElementById(`feedback-q${i}`).innerText = "✅ Correct";
+          } else {
+            // wrong: mark chosen incorrect, mark correct
+            const chosenLabel = document.getElementById(`label_q${i}_opt${chosen}`);
+            chosenLabel.classList.add('incorrect');
+            const correctLabel = document.getElementById(`label_q${i}_opt${item.answer}`);
+            correctLabel.classList.add('correct');
+            document.getElementById(`feedback-q${i}`).innerText =
+              `❌ Wrong — Correct answer: ${item.options[item.answer]}`;
+          }
+        } else {
+          // no answer: show correct
+          const correctLabel = document.getElementById(`label_q${i}_opt${item.answer}`);
+          correctLabel.classList.add('correct');
+          document.getElementById(`feedback-q${i}`).innerText =
+            `⚠️ No answer — Correct: ${item.options[item.answer]}`;
+        }
+      });
+
+      // show result
+      let message = "";
+      if (score === selected.length) message = "🎉 Excellent! You’re a safety hero!";
+      else if (score >= Math.ceil(selected.length / 2)) message = "🙂 Good job! Keep learning!";
+      else message = "😅 Try again and learn more!";
+
+      document.getElementById("result").innerText =
+        `✅ You scored ${score} / ${selected.length}. ${message}`;
+
+      // disable submit
+      document.getElementById("submitBtn").disabled = true;
+      // scroll to result
+      document.getElementById("result").scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // initial load
+    window.onload = loadQuiz;
+  </script>
+
+</body>
+</html>

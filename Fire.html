@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Lovneel - Fire Safety</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .tts-btn {
+      background-color: #ff5722;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      margin: 10px;
+    }
+    .tts-btn:hover { background-color: #e64a19; }
+  </style>
+</head>
+<body>
+
+  <h1>🔥 Fire Safety</h1>
+  <img src="images/fire.png" alt="Fire" style="width:250px; border-radius:12px;">
+
+  <p id="intro" style="max-width:400px; margin:auto; margin-top:15px;">
+    If your clothes catch fire — STOP, DROP, and ROLL!  
+    Stay low if there is smoke and get outside quickly.
+  </p>
+
+  <ul id="fireTips" style="text-align:left; max-width:420px; margin:auto; margin-top:10px; font-size:18px;">
+    <li>🧯 Never play with matches or lighters.</li>
+    <li>🏠 Know the exit route in your house in case of fire.</li>
+    <li>🛑 Stop, Drop, and Roll if your clothes catch fire.</li>
+    <li>📞 Call adults or emergency services immediately if you see fire.</li>
+    <li>🚪 Stay low under smoke — smoke rises, so crawl to escape.</li>
+    <li>🔥 Keep flammable objects away from heat or fire.</li>
+    <li>🚫 Do not hide during a fire — get out quickly and safely.</li>
+    <li>🛡️ Practice fire drills with your family regularly.</li>
+    <li>💧 If safe, use water or fire extinguisher to put small fires out.</li>
+  </ul>
+
+  <button class="tts-btn" onclick="readText()">🔊 Read Aloud</button>
+  <button class="tts-btn" onclick="stopSpeech()">⏹ Stop</button>
+
+  <br>
+  <button class="next-btn" onclick="location.href='earthquake.html'">Next ⏭</button>
+  <button class="prev-btn" onclick="location.href='food.html'">⏮ Previous</button>
+  <button class="button1" onclick="location.href='index.html'">🏠 Home</button>
+  <button class="video" onclick="location.href='index.html'">🎥 Video</button>
+
+  <script>
+    let speech = null;
+
+    function readText() {
+      if (speechSynthesis.speaking) {
+        speechSynthesis.cancel(); // stop old speech if running
+      }
+      let text = document.getElementById("intro").innerText + " " +
+                 document.getElementById("fireTips").innerText;
+
+      speech = new SpeechSynthesisUtterance(text);
+      speech.lang = "en-IN"; // Indian English voice
+      speech.rate = 1;       // normal speed
+      speech.pitch = 1;      // normal pitch
+      speechSynthesis.speak(speech);
+    }
+
+    function stopSpeech() {
+      speechSynthesis.cancel();
+    }
+  </script>
+</body>
+</html>
